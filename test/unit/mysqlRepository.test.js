@@ -88,20 +88,31 @@ test('issues SET @reqObj, CALL, then SELECT @pjObj in that order', async () => {
 
     assert.equal(calls.executed.length, 3);
     assert.equal(calls.executed[0].statement.sql, 'SET @reqObj = ?');
-    assert.deepEqual(calls.executed[0].values, [ARGS.jsonReq]);
+    assert.equal(calls.executed[0].values.length, 1);
     assert.equal(calls.executed[1].statement.sql, 'CALL request_handler(?, ?, ?, ?, @reqObj, @pjObj)');
     assert.equal(calls.executed[2].statement.sql, 'SELECT @pjObj AS response');
   });
 });
 
-test('a request that already has jHeader and JHeader reaches the procedure unchanged', async () => {
+test('a request with both jHeader and JHeader keeps only the camelCase one', async () => {
   await withFakeMysql(async (repo, calls) => {
     await repo.execute(CONNECTION, 'request_handler', ARGS);
-    assert.deepEqual(JSON.parse(calls.executed[0].values[0]), JSON.parse(ARGS.jsonReq));
+    assert.deepEqual(JSON.parse(calls.executed[0].values[0]), {
+      jHeader: { source: 'BackendService' },
+      jData: { P_AFFILIATE_NUM: 7, P_APP_NAME: 'driver-ios' }
+    });
   });
 });
 
-test('a PascalCase request gains the camelCase sections the procedure reads', async () => {
+test('a camelCase-only request reaches the procedure unchanged', async () => {
+  await withFakeMysql(async (repo, calls) => {
+    const body = { jHeader: { source: 'BackendService', accessToken: 't' }, jMetaData: {}, jData: { P_X: 1 } };
+    await repo.execute(CONNECTION, 'request_handler', { ...ARGS, jsonReq: JSON.stringify(body) });
+    assert.deepEqual(JSON.parse(calls.executed[0].values[0]), body);
+  });
+});
+
+test('a PascalCase request is renamed to the camelCase sections the procedure reads', async () => {
   await withFakeMysql(async (repo, calls) => {
     const jsonReq = JSON.stringify({
       JHeader: { Source: 'AZSPostman', Target: 'BRAPI', accessToken: 'tok', accessKey: 'key' },
@@ -117,8 +128,10 @@ test('a PascalCase request gains the camelCase sections the procedure reads', as
     assert.equal(sent.jHeader.target, 'BRAPI');
     assert.deepEqual(sent.jData, { P_APP_NAME: 'DriverApp-IOS' });
     assert.deepEqual(sent.jMetaData, {});
-    // The originals are still there.
-    assert.equal(sent.JHeader.accessToken, 'tok');
+    // No duplicates: the PascalCase sections and header keys are gone.
+    assert.deepEqual(Object.keys(sent).sort(), ['jData', 'jHeader', 'jMetaData']);
+    assert.equal(sent.jHeader.Source, undefined);
+    assert.equal(sent.jHeader.Target, undefined);
   });
 });
 

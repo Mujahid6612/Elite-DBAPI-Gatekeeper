@@ -97,7 +97,8 @@ test('a request with a routing JHeader routes to the MySQL block and returns the
 
     const set = executed.find((entry) => entry.sql === 'SET @reqObj = ?');
     assert.equal(JSON.parse(set.values[0]).jHeader.source, 'driver-service');
-    assert.deepEqual(JSON.parse(set.values[0]).JHeader, { Source: 'BRBackend', Target: 'BRAPI' });
+    // Routing read the PascalCase JHeader; the procedure gets only the camelCase one.
+    assert.equal(JSON.parse(set.values[0]).JHeader, undefined);
   } finally {
     server.close();
     Module._load = originalLoad;

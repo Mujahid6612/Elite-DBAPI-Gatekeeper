@@ -124,13 +124,14 @@ const SECTIONS = Object.freeze([
 ]);
 
 /**
- * What the procedure receives: the client's `JsonReq` with the camelCase sections filled in from
- * their PascalCase twins. Nothing is removed or overwritten, so a client that already sends
- * camelCase (the BlinkRide backend) is untouched and a PascalCase one (Postman) gains the keys
- * the procedure reads. The PascalCase originals are kept in case anything reads those instead.
+ * What the procedure receives: the client's `JsonReq` with each section under its camelCase name
+ * only. A PascalCase section (Postman) is renamed, not copied, so the procedure - and the
+ * activity log that records `@reqObj` - sees one `jHeader`/`jMetaData`/`jData`, never both
+ * spellings. When a client sends both spellings the camelCase one wins and the PascalCase one is
+ * dropped. A client that already sends camelCase only (the BlinkRide backend) is untouched.
  *
- * Inside `jHeader`, `Source` and `Target` are also given as `source` and `target`, the spelling
- * the backend's own header uses.
+ * Inside `jHeader`, `Source` and `Target` are likewise renamed to `source` and `target`, the
+ * spelling the backend's own header uses. Routing has already read them by this point.
  *
  * @returns {{request: string, jData: object}}
  */
@@ -141,14 +142,18 @@ function splitRequest(jsonReq) {
 
     const request = { ...parsed };
     for (const [pascal, camel] of SECTIONS) {
-      if (request[pascal] !== undefined && request[camel] === undefined) request[camel] = request[pascal];
+      if (request[pascal] === undefined) continue;
+      if (request[camel] === undefined) request[camel] = request[pascal];
+      delete request[pascal];
     }
 
     if (request.jHeader && typeof request.jHeader === 'object') {
       const header = { ...request.jHeader };
       for (const key of ['Source', 'Target']) {
         const lower = key.toLowerCase();
-        if (header[key] !== undefined && header[lower] === undefined) header[lower] = header[key];
+        if (header[key] === undefined) continue;
+        if (header[lower] === undefined) header[lower] = header[key];
+        delete header[key];
       }
       request.jHeader = header;
     }
