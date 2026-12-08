@@ -89,7 +89,9 @@ function buildPoolOptions(connection) {
     port: target.port,
     user: connection.user,
     password: connection.password,
-    database: target.database,
+    // A block's `database` field wins over the connect string's, so blocks can share one
+    // envPrefix (same credentials) and still reach different schemas.
+    database: connection.database || target.database,
     waitForConnections: true,
     connectionLimit: connection.poolMax || 4,
     queueLimit: 0,

@@ -384,3 +384,33 @@ test('a block whose ciphertext decrypts cleanly is not reported', () => {
 
   assert.deepEqual(tenantRegistry.undecryptableBlocks(registry), []);
 });
+
+test('"database" keeps the envPrefix credentials but gives the block its own schema and pool', () => {
+  process.env.DB_SHARED_USER = 'u';
+  process.env.DB_SHARED_PASSWORD = 'p';
+  process.env.DB_SHARED_CONNECT_STRING = 'Server=h;Database=dev';
+  const mysqlBlock = { companyNum: '101', procName: 'request_handler', dbType: 3, envPrefix: 'DB_SHARED' };
+  const registry = tenantRegistry.readTenantRegistry(
+    writeConfig({
+      databases: [
+        { ...mysqlBlock, projectName: 'dev', sources: ['App'], target: 'DEV' },
+        { ...mysqlBlock, projectName: 'testing', sources: ['App'], target: 'TESTING', database: 'testing' }
+      ]
+    })
+  );
+  const dev = tenantRegistry.connectionFor(tenantRegistry.resolveTenant('App', 'DEV', registry));
+  const testing = tenantRegistry.connectionFor(tenantRegistry.resolveTenant('App', 'TESTING', registry));
+
+  assert.equal(dev.database, undefined);
+  assert.equal(testing.database, 'testing');
+  assert.equal(testing.user, dev.user);
+  assert.equal(testing.password, dev.password);
+  assert.notEqual(testing.poolKey, dev.poolKey);
+});
+
+test('"database" on a non-MySQL block is rejected', () => {
+  const file = writeConfig({
+    databases: [{ ...DB_DEFAULTS, projectName: 'ora', sources: ['App'], target: 'DBAPI', database: 'x' }]
+  });
+  assert.throws(() => tenantRegistry.readTenantRegistry(file), /"database" is only supported on a MySQL block/);
+});

@@ -67,6 +67,9 @@ const KNOWN_FIELDS = Object.freeze([
   'apiPassword',
   'connectionString',
   'envPrefix',
+  // Optional, MySQL only: the schema to use instead of the one in the connect string, so
+  // two blocks can share credentials (one envPrefix) and still reach different databases.
+  'database',
   'poolMax',
   'dbType',
   'driverType',
@@ -209,6 +212,10 @@ function readTenantRegistry(filePath = defaultTenantsPath()) {
       problems.push(`${where}: set either "connectionString" or "envPrefix", not both`);
     }
 
+    if (String(entry.database ?? '').trim() && String(entry.dbType).trim() !== '3') {
+      problems.push(`${where}: "database" is only supported on a MySQL block (dbType 3)`);
+    }
+
     if (entry.gatewayConnector !== undefined) problems.push(...gatewayConnectorProblems(where, entry.gatewayConnector));
 
     if (entry.poolMax !== undefined && entry.poolMax !== null && entry.poolMax !== '') {
@@ -298,6 +305,21 @@ function resolveTenant(source, target, registry = getTenantRegistry()) {
  * @returns {{name: string, poolKey: string, user: string, password: string, connectString: string, poolMax: number|undefined}}
  */
 function connectionFor(tenant) {
+  return withDatabaseOverride(tenant, baseConnectionFor(tenant));
+}
+
+/**
+ * Applies a block's `database` override. The pool key gains the schema, so two blocks that
+ * share credentials but name different databases get separate pools - a pool is bound to
+ * the database it was opened on.
+ */
+function withDatabaseOverride(tenant, connection) {
+  const database = tenant.database;
+  if (!database) return connection;
+  return { ...connection, database, poolKey: `${connection.poolKey}|db:${database}` };
+}
+
+function baseConnectionFor(tenant) {
   const cipherText = String(tenant._block.connectionString || '').trim();
 
   if (cipherText !== '') {

@@ -117,6 +117,11 @@ class Tenant {
     return this._text('envPrefix');
   }
 
+  /** MySQL schema that overrides the connect string's Database, or '' to use that one. */
+  get database() {
+    return this._text('database');
+  }
+
   /** Per-database Oracle session ceiling, or undefined to use the driver default. */
   get poolMax() {
     const value = this._block.poolMax;

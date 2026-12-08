@@ -31,9 +31,6 @@ const VALID = {
   DB_GFT_USER: 'u',
   DB_GFT_PASSWORD: 'p',
   DB_GFT_CONNECT_STRING: 'Server=h;Database=gft_dev',
-  DB_GFTADMIN_USER: 'u',
-  DB_GFTADMIN_PASSWORD: 'p',
-  DB_GFTADMIN_CONNECT_STRING: 'Server=h;Database=gft_testing',
   EXPOSE_ERRORS: 'false',
   BODY_LIMIT: '2mb'
 };

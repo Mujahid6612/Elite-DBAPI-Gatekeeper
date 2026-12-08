@@ -159,9 +159,9 @@
       "logPath": "~/Log"
     },
     {
-      // GFT Admin. The `gft_testing` schema, reached with Target "GFTADMIN". It needs its OWN
-      // envPrefix: the database comes from <envPrefix>_CONNECT_STRING, and blocks that share a
-      // prefix share one connection pool, so reusing DB_GFT would send it to `gft_dev`.
+      // GFT Admin. The `gft_testing` schema, reached with Target "GFTADMIN". Same server and
+      // credentials as GFT, so it reuses envPrefix DB_GFT; "database" overrides the
+      // Database=gft_dev in DB_GFT_CONNECT_STRING and gives this block its own pool.
       "projectName": "GFT Admin MySQL",
       "sources": ["AZSPostman", "NativeApp", "WebApp", "GatewayConnector"],
       "target": "GFTADMIN",
@@ -175,9 +175,8 @@
       "apiUserName": "",
       "apiPassword": "",
 
-      // DB_GFTADMIN_USER / DB_GFTADMIN_PASSWORD / DB_GFTADMIN_CONNECT_STRING, with
-      // Database=gft_testing in the connect string.
-      "envPrefix": "DB_GFTADMIN",
+      "envPrefix": "DB_GFT",
+      "database": "gft_testing",
       "poolMax": 2,
 
       "dbType": 3, // 3 = MySQL

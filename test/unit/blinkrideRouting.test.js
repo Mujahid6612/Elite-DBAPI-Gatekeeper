@@ -17,9 +17,6 @@ process.env.DB_GFT_USER = 'br';
 process.env.DB_GFT_PASSWORD = 'secret';
 process.env.DB_GFT_CONNECT_STRING = 'Server=db.example.com;Port=3306;Database=gft_dev';
 process.env.DB_BR_CONNECT_STRING = 'Server=db.example.com;Port=3306;Database=br';
-process.env.DB_GFTADMIN_USER = 'br';
-process.env.DB_GFTADMIN_PASSWORD = 'secret';
-process.env.DB_GFTADMIN_CONNECT_STRING = 'Server=db.example.com;Port=3306;Database=gft_testing';
 process.env.LOG_ROOT = require('os').tmpdir();
 
 const test = require('node:test');
@@ -133,7 +130,7 @@ test('one source reaches BlinkRide or GFT depending on the Target', async () => 
   }
 });
 
-test('Target GFTADMIN reaches gft_testing, not the gft_dev pool', async () => {
+test('Target GFTADMIN reuses the DB_GFT credentials but opens its own gft_testing pool', async () => {
   const server = app.listen(0);
   try {
     const { port } = server.address();
