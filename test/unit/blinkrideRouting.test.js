@@ -17,6 +17,9 @@ process.env.DB_GFT_USER = 'br';
 process.env.DB_GFT_PASSWORD = 'secret';
 process.env.DB_GFT_CONNECT_STRING = 'Server=db.example.com;Port=3306;Database=gft_dev';
 process.env.DB_BR_CONNECT_STRING = 'Server=db.example.com;Port=3306;Database=br';
+process.env.DB_GFTADMIN_USER = 'br';
+process.env.DB_GFTADMIN_PASSWORD = 'secret';
+process.env.DB_GFTADMIN_CONNECT_STRING = 'Server=db.example.com;Port=3306;Database=gft_testing';
 process.env.LOG_ROOT = require('os').tmpdir();
 
 const test = require('node:test');
@@ -125,6 +128,18 @@ test('one source reaches BlinkRide or GFT depending on the Target', async () => 
     // BRAPI's pool was already created by an earlier test in this file; GFT's is new.
     assert.ok(pools.includes('gft_dev'), `pools created for: ${pools.join(', ')}`);
     assert.ok(pools.includes('br'));
+  } finally {
+    server.close();
+  }
+});
+
+test('Target GFTADMIN reaches gft_testing, not the gft_dev pool', async () => {
+  const server = app.listen(0);
+  try {
+    const { port } = server.address();
+    const before = pools.length;
+    await post(port, envelope('AZSPostman', 'GFTADMIN'));
+    assert.deepEqual(pools.slice(before), ['gft_testing']);
   } finally {
     server.close();
   }

@@ -159,12 +159,10 @@
       "logPath": "~/Log"
     },
     {
-      // GFT. Same MySQL server, user and password as "BlinkRide MySQL", but the `gft_dev` schema, so
-      // it is its own block: the database is chosen by Target, and a (Source, Target) pair can
-      // only belong to one block. A client reaches it with Target "GFTAPI" - AZSPostman uses
-      // BRAPI for BlinkRide and GFTAPI for this one. To let another app in, add its name to
-      // "sources"; it then reaches ONLY this database through this Target.
-      "projectName": "GFT MySQL",
+      // GFT Admin. The `gft_testing` schema, reached with Target "GFTADMIN". It needs its OWN
+      // envPrefix: the database comes from <envPrefix>_CONNECT_STRING, and blocks that share a
+      // prefix share one connection pool, so reusing DB_GFT would send it to `gft_dev`.
+      "projectName": "GFT Admin MySQL",
       "sources": ["AZSPostman", "NativeApp", "WebApp", "GatewayConnector"],
       "target": "GFTADMIN",
       "companyNum": "101",
@@ -177,9 +175,9 @@
       "apiUserName": "",
       "apiPassword": "",
 
-      // DB_GFT_USER / DB_GFT_PASSWORD / DB_GFT_CONNECT_STRING - the same user and password as
-      // DB_BR, with Database=gft_dev in the connect string.
-      "envPrefix": "DB_GFT",
+      // DB_GFTADMIN_USER / DB_GFTADMIN_PASSWORD / DB_GFTADMIN_CONNECT_STRING, with
+      // Database=gft_testing in the connect string.
+      "envPrefix": "DB_GFTADMIN",
       "poolMax": 2,
 
       "dbType": 3, // 3 = MySQL
