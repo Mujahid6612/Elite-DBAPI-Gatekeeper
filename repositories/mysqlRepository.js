@@ -176,10 +176,14 @@ function splitRequest(jsonReq) {
  *   6 parameters (clientIp, affiliateNum, appName, actionCode, request, OUT response) - BlinkRide
  *   5 parameters (clientIp,               appName, actionCode, request, OUT response) - GFT
  * `?? null` rather than a default: NULL means "not supplied".
+ *
+ * appName: a block with `"passAppName": true` (GFT) supplies `args.appName`, the request body's
+ * top-level AppName; when that is blank the old source, jData.P_APP_NAME, is still used. Other
+ * blocks (BlinkRide) never set `args.appName`, so they keep reading P_APP_NAME only.
  */
 function procedureArguments(args, jData, parameterCount) {
   const clientIp = fixNullString(args.clientIP) || null;
-  const appName = jData.P_APP_NAME ?? null;
+  const appName = args.appName ? args.appName : jData.P_APP_NAME ?? null;
   if (parameterCount === 5) return [clientIp, appName, args.actionCode];
   return [clientIp, jData.P_AFFILIATE_NUM ?? null, appName, args.actionCode];
 }

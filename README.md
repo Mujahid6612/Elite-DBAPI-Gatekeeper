@@ -206,6 +206,7 @@ the access log and 404s.
 | `apiUserName` / `apiPassword` | | Body credential check. **Skipped entirely unless BOTH are set** |
 | `connectionString` | | Encrypted ADO string — see below |
 | `envPrefix` | | Alternative to `connectionString` — see below |
+| `passAppName` | | MySQL only. `true` passes the request body's top-level `AppName` to the procedure as its app-name argument (`pAppName`), falling back to `JData.P_APP_NAME` when blank. Set on the GFT blocks |
 | `database` | | MySQL only. Schema to use instead of the connect string's `Database`, so blocks can share one `envPrefix` (same credentials) and reach different schemas; each gets its own pool |
 | `poolMax` | | Oracle session ceiling for this database. Positive whole number |
 | `logType` | | `0` → `.html`, `1` → `.txt`, `2` → console |

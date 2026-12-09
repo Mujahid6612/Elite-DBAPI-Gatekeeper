@@ -232,6 +232,16 @@ function toResponseText(dbOutput) {
   return fixNullString(dbOutput).replace(/\n/g, ' ');
 }
 
+/**
+ * The request body's top-level `AppName`, for blocks with `"passAppName": true` (GFT). Optional:
+ * absent or blank yields '', and the procedure decides what an unnamed caller may do.
+ */
+function bodyAppName(jObject) {
+  const value = jObject ? jObject.AppName : undefined;
+  if (value === undefined || value === null || typeof value === 'object') return '';
+  return fixNullString(String(value)).trim();
+}
+
 async function handleProcessRequest(config, jsonRequest, observedClientIP) {
   const audit = tenantAuditLog.createTenantLogger(config);
 
@@ -272,6 +282,7 @@ async function handleProcessRequest(config, jsonRequest, observedClientIP) {
     dbType: block.dbType,
     procName: block.procName,
     ...fields,
+    ...(block.passAppName ? { appName: bodyAppName(jObject) } : {}),
     companyNum: block.companyNum
   });
 

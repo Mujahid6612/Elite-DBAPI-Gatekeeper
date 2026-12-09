@@ -150,6 +150,8 @@
       // DB_GFT_USER / DB_GFT_PASSWORD / DB_GFT_CONNECT_STRING - the same user and password as
       // DB_BR, with Database=gft_dev in the connect string.
       "envPrefix": "DB_GFT",
+      // The body's top-level AppName (e.g. "GFT_ADMIN") goes to request_handler as pAppName.
+      "passAppName": true,
       "poolMax": 2,
 
       "dbType": 3, // 3 = MySQL
@@ -177,6 +179,8 @@
 
       "envPrefix": "DB_GFT",
       "database": "gft_testing",
+      // The body's top-level AppName (e.g. "GFT_ADMIN") goes to request_handler as pAppName.
+      "passAppName": true,
       "poolMax": 2,
 
       "dbType": 3, // 3 = MySQL

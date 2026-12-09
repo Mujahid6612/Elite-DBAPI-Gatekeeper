@@ -70,6 +70,9 @@ const KNOWN_FIELDS = Object.freeze([
   // Optional, MySQL only: the schema to use instead of the one in the connect string, so
   // two blocks can share credentials (one envPrefix) and still reach different databases.
   'database',
+  // Optional, MySQL only: pass the request body's top-level AppName to the procedure as its
+  // app-name argument (pAppName). The GFT blocks set it; BlinkRide reads P_APP_NAME instead.
+  'passAppName',
   'poolMax',
   'dbType',
   'driverType',
@@ -214,6 +217,14 @@ function readTenantRegistry(filePath = defaultTenantsPath()) {
 
     if (String(entry.database ?? '').trim() && String(entry.dbType).trim() !== '3') {
       problems.push(`${where}: "database" is only supported on a MySQL block (dbType 3)`);
+    }
+
+    if (entry.passAppName !== undefined) {
+      if (typeof entry.passAppName !== 'boolean') {
+        problems.push(`${where}: "passAppName" must be true or false (received: ${JSON.stringify(entry.passAppName)})`);
+      } else if (entry.passAppName && String(entry.dbType).trim() !== '3') {
+        problems.push(`${where}: "passAppName" is only supported on a MySQL block (dbType 3)`);
+      }
     }
 
     if (entry.gatewayConnector !== undefined) problems.push(...gatewayConnectorProblems(where, entry.gatewayConnector));

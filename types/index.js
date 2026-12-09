@@ -19,6 +19,7 @@
  * @property {string} clientIP
  * @property {string} jsonReq
  * @property {string} notes
+ * @property {string} [appName] body AppName, only for blocks with "passAppName": true (MySQL)
  */
 
 /**

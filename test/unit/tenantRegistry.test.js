@@ -414,3 +414,16 @@ test('"database" on a non-MySQL block is rejected', () => {
   });
   assert.throws(() => tenantRegistry.readTenantRegistry(file), /"database" is only supported on a MySQL block/);
 });
+
+test('"passAppName" must be a boolean and is only allowed on a MySQL block', () => {
+  const mysqlBlock = { companyNum: '101', procName: 'request_handler', dbType: 3, envPrefix: 'DB_SHARED' };
+  const read = (extra) =>
+    tenantRegistry.readTenantRegistry(
+      writeConfig({ databases: [{ projectName: 'b', sources: ['App'], target: 'T', ...extra }] })
+    );
+
+  assert.equal(tenantRegistry.resolveTenant('App', 'T', read({ ...mysqlBlock, passAppName: true })).passAppName, true);
+  assert.equal(tenantRegistry.resolveTenant('App', 'T', read(mysqlBlock)).passAppName, false);
+  assert.throws(() => read({ ...mysqlBlock, passAppName: 'yes' }), /"passAppName" must be true or false/);
+  assert.throws(() => read({ ...DB_DEFAULTS, passAppName: true }), /"passAppName" is only supported on a MySQL block/);
+});

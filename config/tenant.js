@@ -122,6 +122,11 @@ class Tenant {
     return this._text('database');
   }
 
+  /** True when the request body's top-level AppName is passed to the procedure as pAppName. */
+  get passAppName() {
+    return this._block.passAppName === true;
+  }
+
   /** Per-database Oracle session ceiling, or undefined to use the driver default. */
   get poolMax() {
     const value = this._block.poolMax;

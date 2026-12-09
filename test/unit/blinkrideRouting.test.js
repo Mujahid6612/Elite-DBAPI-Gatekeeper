@@ -141,3 +141,23 @@ test('Target GFTADMIN reuses the DB_GFT credentials but opens its own gft_testin
     server.close();
   }
 });
+
+test('GFT blocks pass the body AppName as pAppName; BlinkRide ignores it', async () => {
+  const server = app.listen(0);
+  try {
+    const { port } = server.address();
+    const callsFor = async (target) => {
+      const before = executed.length;
+      await post(port, { ...envelope('AZSPostman', target), AppName: 'GFT_ADMIN' });
+      return executed.slice(before).find((entry) => entry.sql.startsWith('CALL request_handler')).values;
+    };
+
+    // The fake catalogue answers no parameter count, so every block uses the 6-argument shape:
+    // [clientIp, affiliateNum, appName, actionCode].
+    assert.equal((await callsFor('GFTAPI'))[2], 'GFT_ADMIN');
+    assert.equal((await callsFor('GFTADMIN'))[2], 'GFT_ADMIN');
+    assert.equal((await callsFor('BRAPI'))[2], 'driver-ios');
+  } finally {
+    server.close();
+  }
+});

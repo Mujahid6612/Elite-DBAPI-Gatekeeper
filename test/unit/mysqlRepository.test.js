@@ -295,3 +295,25 @@ test('dbType 3 is dispatched to the MySQL driver', async () => {
     delete require.cache[dbRepositoryPath];
   });
 });
+
+test('a supplied appName (body AppName) becomes pAppName instead of JData.P_APP_NAME', async () => {
+  await withFakeMysql(
+    async (repo, calls) => {
+      await repo.execute(CONNECTION, 'request_handler', { ...ARGS, appName: 'GFT_ADMIN' });
+      const call = calls.executed.find((e) => /^CALL/.test(e.statement.sql));
+      assert.deepEqual(call.values, ['1.2.3.4', 'GFT_ADMIN', 'DRV.S.LOGIN_DRIVER']);
+    },
+    { parameterCount: 5 }
+  );
+});
+
+test('a blank appName still falls back to JData.P_APP_NAME', async () => {
+  await withFakeMysql(
+    async (repo, calls) => {
+      await repo.execute(CONNECTION, 'request_handler', { ...ARGS, appName: '' });
+      const call = calls.executed.find((e) => /^CALL/.test(e.statement.sql));
+      assert.deepEqual(call.values, ['1.2.3.4', 'driver-ios', 'DRV.S.LOGIN_DRIVER']);
+    },
+    { parameterCount: 5 }
+  );
+});
