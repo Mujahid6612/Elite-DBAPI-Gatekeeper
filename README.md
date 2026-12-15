@@ -242,7 +242,7 @@ procedure reported success (`JHeader.ActionCode` 0), the Gatekeeper puts
 The signal is sent **after** the response is final and audited, writes nothing to the
 tenant audit log, never throws and waits at most `GC_WAKE_TIMEOUT_MS` (1.5 s). The response
 and the contractual step order are therefore unchanged. A lost signal only means
-GatewayConnector picks the rows up on its next safety-net read (every 60 s). Failures go to
+GatewayConnector picks the rows up on its next regular read (every 10 s). Failures go to
 the application log. Code: [`services/gatewayConnectorWake.js`](services/gatewayConnectorWake.js).
 
 ### Three ways a block gets its credentials

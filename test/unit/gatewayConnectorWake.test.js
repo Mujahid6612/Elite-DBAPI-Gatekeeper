@@ -124,3 +124,30 @@ test('the registry accepts a valid gatewayConnector field and rejects mistakes a
   assert.throws(registryWith({ source: 'elite', actions: { X: 'fax' } }), /channel must be one of/);
   assert.throws(registryWith({ source: 'elite', actions: { X: 'sms' }, queue: 'x' }), /unknown field "queue"/);
 });
+
+test('the shipped configuration wakes the right GatewayConnector source for each database', () => {
+  const { blocks } = tenantRegistry.readTenantRegistry(path.join(__dirname, '..', '..', 'config', 'tenants.jsonc'));
+  const byTarget = (target) => blocks.find((b) => String(b.target).toUpperCase() === target);
+
+  for (const [target, source] of [
+    ['DBAPI', 'elite'],
+    ['XYZAPI', 'xyz'],
+    ['BRAPI', 'br'],
+    ['GFTADMIN', 'gft']
+  ]) {
+    assert.deepEqual(signalFor(byTarget(target), 'GWC.I.OUTBOUND_MESSAGE', OK), { source }, target);
+    // GatewayConnector's own reads and status updates must never wake it, or it would loop.
+    for (const own of [
+      'GWC.S.PENDING_OUTBOUND_MESSAGES',
+      'GWC.U.OUTBOUND_MESSAGE_STATUS',
+      'GWC.S.PENDING_OUTBOUND_MESSAGE_BY_ID'
+    ]) {
+      assert.equal(signalFor(byTarget(target), own, OK), null, `${target} ${own}`);
+    }
+  }
+  // GatewayConnector does not read this database.
+  assert.equal(byTarget('GFTAPI').gatewayConnector, null);
+  // A login code, the most time-critical message.
+  const loginCode = JSON.stringify({ jHeader: { responseCode: 0 }, jData: {} });
+  assert.deepEqual(signalFor(byTarget('BRAPI'), 'CUS.S.LOGIN_WITHOUT_PASSWORD', loginCode), { source: 'br' });
+});

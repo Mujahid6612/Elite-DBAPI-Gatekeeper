@@ -69,15 +69,28 @@
       "procName": "REQUEST_HANDLER.ACTIONS", // the stored procedure this block calls
 
       "logType": 0, // 0 = .html -> Log/101/<year>/<date>.html
-      "logPath": "~/Log" // relative, so resolved against LOG_ROOT
+      "logPath": "~/Log", // relative, so resolved against LOG_ROOT
+
+      // Actions that add outbound messages. After one succeeds, GatewayConnector is told to read this
+      // database at once (README.md → "GatewayConnector wake signals"). "" = every channel: an action may
+      // add an email, an SMS or both. Listing an action that adds nothing only costs one extra read; one
+      // that is missing is picked up by the regular check. Needs GC_WAKE_QUEUE_URL; without it, nothing is
+      // sent. The lists come from the app code and are being confirmed by the DB team in SCRUM-684.
+      "gatewayConnector": {
+        "source": "elite",
+        "actions": {
+          "GWC.I.OUTBOUND_MESSAGE": "",
+          "A.EMAIL.OTP": "",
+          "A.PHONE.OTP": "",
+          "A.MESSAGE.QUEUE": "",
+          "A.CALL.TABLE": ""
+        }
+      }
 
       // Optional, not set here:
       //   "poolMax": 2   Oracle session ceiling for THIS database. Sessions total
       //                  (instances x databases x poolMax), so set it on serverless.
       //   "envPrefix"    see the connectionString note above
-      //   "gatewayConnector": { "source": "elite", "actions": { "<insert-outbound action code>": "email" } }
-      //                  wake GatewayConnector after those actions; needs GC_WAKE_QUEUE_URL.
-      //                  See README.md → "GatewayConnector wake signals".
     },
     {
       "projectName": "XYZ Apps",
@@ -94,7 +107,15 @@
       "driverType": 0,
       "procName": "XYZ_REQUEST_HANDLER.ACTIONS",
       "logType": 0,
-      "logPath": "~/Log"
+      "logPath": "~/Log",
+
+      // See the Elite block. The reservation confirmation action is still to be named (SCRUM-684).
+      "gatewayConnector": {
+        "source": "xyz",
+        "actions": {
+          "GWC.I.OUTBOUND_MESSAGE": ""
+        }
+      }
     },
     {
       // BlinkRide backend (BR-Backend). Its database is MySQL, not Oracle: dbType 3 runs
@@ -126,7 +147,32 @@
       "driverType": 0,
       "procName": "request_handler",
       "logType": 0,
-      "logPath": "~/Log"
+      "logPath": "~/Log",
+
+      // See the Elite block. From BR-Backend, whose procedures queue these messages themselves.
+      "gatewayConnector": {
+        "source": "br",
+        "actions": {
+          "GWC.I.OUTBOUND_MESSAGE": "",
+          "CUS.S.REGISTER_OTP": "",
+          "CUS.S.LOGIN_WITHOUT_PASSWORD": "",
+          "CUS.S.FORGOT_PASSWORD_OTP": "",
+          "CUS.S.DELETE_PROFILE_OTP": "",
+          "CUS.I.CONTACT_US": "",
+          "CUS.I.TRIP_RECEIPT_EMAIL": "",
+          "CUS.I.INVITE_ACCOUNT_USER": "",
+          "CMN.S.DRIVER_REGISTRATION_OTP": "",
+          "CMN.S.DELETE_DRIVER_OTP": "",
+          "CMN.S.FORGOT_USERNAME_OTP": "",
+          "CMN.S.GET_USERNAME": "",
+          "DRV.S.FORGOT_PASSWORD_OTP": "",
+          "DRV.S.CHANGE_DEPOSIT_INFO_OTP": "",
+          "DRV.I.OTP_TO_PHONE_NUMBER": "",
+          "DRV.I.SUBMIT_REQUEST_FOR_REGISTRATION": "",
+          "DRV.I.SUBMIT_REQUEST_FOR_LOST_OR_FOUND_ITEM": "",
+          "TRP.I.LOST_AND_FOUND": ""
+        }
+      }
     },
     {
       // GFT. Same MySQL server, user and password as "BlinkRide MySQL", but the `gft_dev` schema, so
@@ -187,7 +233,16 @@
       "driverType": 0,
       "procName": "request_handler",
       "logType": 0,
-      "logPath": "~/Log"
+      "logPath": "~/Log",
+
+      // See the Elite block. GatewayConnector's "gft" source reads this database, not GFTAPI. The
+      // verification code action is still to be named (SCRUM-684).
+      "gatewayConnector": {
+        "source": "gft",
+        "actions": {
+          "GWC.I.OUTBOUND_MESSAGE": ""
+        }
+      }
     }
   ]
 }
