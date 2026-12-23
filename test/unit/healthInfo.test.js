@@ -123,6 +123,34 @@ test('an unloadable routing map is reported rather than thrown', async () => {
   }
 });
 
+test('the public payload never contains connection strings, credentials or pool keys', async () => {
+  const connections = [
+    {
+      name: 'inline',
+      poolKey: 'cs:ENCRYPTED-STRING==',
+      user: 'SECRET-USER',
+      password: 'SECRET-PASS',
+      connectString: 'SECRET-HOST'
+    },
+    {
+      name: 'from_env',
+      poolKey: 'env:DB_ID',
+      user: 'SECRET-USER',
+      password: 'SECRET-PASS',
+      connectString: 'SECRET-HOST'
+    }
+  ];
+  for (const up of [true, false]) {
+    await withProbes({ connections, healthy: () => up }, async () => {
+      const health = await healthInfoService.getHealthInfoService();
+      assert.doesNotMatch(JSON.stringify(health), /ENCRYPTED|SECRET|cs:|env:/);
+      for (const entry of health.databases) {
+        assert.deepEqual(Object.keys(entry).sort(), ['connected', 'error', 'name', 'status']);
+      }
+    });
+  }
+});
+
 test('a probe never throws, so one bad database cannot 500 the endpoint', async () => {
   await withProbes({ healthy: () => false }, async () => {
     await assert.doesNotReject(() => healthInfoService.getHealthInfoService());

@@ -29,6 +29,9 @@ const appStatus = require('../utils/appStartTime.js');
  * Never throws: a health endpoint that 500s because a database is down reports
  * nothing useful about WHICH database is down, which is the only question worth
  * asking of it.
+ *
+ * The page is public, so a database is identified by its name only. Never add
+ * `connection.poolKey`: for an inline connection it contains the encrypted connection string.
  */
 async function probeConnection({ connection, dbType }) {
   try {
@@ -41,7 +44,6 @@ async function probeConnection({ connection, dbType }) {
     else await oracleRepository.verifyConnectableFor(connection);
     return {
       name: connection.name,
-      envPrefix: connection.poolKey || null,
       status: 'UP',
       connected: true,
       error: null
@@ -49,7 +51,6 @@ async function probeConnection({ connection, dbType }) {
   } catch (error) {
     return {
       name: connection.name,
-      envPrefix: connection.poolKey || null,
       status: 'DOWN',
       connected: false,
       error: error.message
@@ -79,7 +80,7 @@ async function probeAllConnections() {
   } catch (error) {
     // An unloadable routing map is itself a health problem, and a more serious one
     // than any single database being down: nothing can be routed at all.
-    return [{ name: 'routing-map', envPrefix: null, status: 'DOWN', connected: false, error: error.message }];
+    return [{ name: 'routing-map', status: 'DOWN', connected: false, error: error.message }];
   }
 
   return Promise.all(connections.map(probeConnection));

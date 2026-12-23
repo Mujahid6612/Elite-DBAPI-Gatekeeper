@@ -596,8 +596,8 @@ identity, and creates a pool for one that no request has used yet:
   "application": { "status": "UP", "startedAt": "…", "pid": 1, "uptime": {} },
   "database": { "status": "DOWN", "connected": false, "error": "ORA-12541: …" },
   "databases": [
-    { "name": "Elite Production Database", "envPrefix": null, "status": "UP" },
-    { "name": "Elite Reporting Database", "envPrefix": "env:DB_ELITE_ID", "status": "DOWN" }
+    { "name": "Elite Production Database", "status": "UP" },
+    { "name": "Elite Reporting Database", "status": "DOWN" }
   ]
 }
 ```
