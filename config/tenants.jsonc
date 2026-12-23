@@ -75,7 +75,7 @@
       // database at once (README.md → "GatewayConnector wake signals"). "" = every channel: an action may
       // add an email, an SMS or both. Listing an action that adds nothing only costs one extra read; one
       // that is missing is picked up by the regular check. Needs GC_WAKE_QUEUE_URL; without it, nothing is
-      // sent. The lists come from the app code and are being confirmed by the DB team in SCRUM-684.
+      // sent. The Elite, XYZ and BlinkRide lists are confirmed by the DB team (SCRUM-684); GFT's is still to come.
       "gatewayConnector": {
         "source": "elite",
         "actions": {
@@ -109,11 +109,15 @@
       "logType": 0,
       "logPath": "~/Log",
 
-      // See the Elite block. The reservation confirmation action is still to be named (SCRUM-684).
+      // Same actions as Elite, confirmed by the DB team on 23-12-2026 (SCRUM-684).
       "gatewayConnector": {
         "source": "xyz",
         "actions": {
-          "GWC.I.OUTBOUND_MESSAGE": ""
+          "GWC.I.OUTBOUND_MESSAGE": "",
+          "A.EMAIL.OTP": "",
+          "A.PHONE.OTP": "",
+          "A.MESSAGE.QUEUE": "",
+          "A.CALL.TABLE": ""
         }
       }
     },
@@ -149,28 +153,38 @@
       "logType": 0,
       "logPath": "~/Log",
 
-      // See the Elite block. From BR-Backend, whose procedures queue these messages themselves.
+      // See the Elite block. The DB team's list of 23-12-2026 (SCRUM-684): GWC.I.OUTBOUND_MESSAGE and the
+      // 22 procedures that queue through send_email / send_sms. The last three are not on that list; they
+      // came from the app code and stay until the DB team confirms that they add nothing.
       "gatewayConnector": {
         "source": "br",
         "actions": {
           "GWC.I.OUTBOUND_MESSAGE": "",
-          "CUS.S.REGISTER_OTP": "",
-          "CUS.S.LOGIN_WITHOUT_PASSWORD": "",
-          "CUS.S.FORGOT_PASSWORD_OTP": "",
-          "CUS.S.DELETE_PROFILE_OTP": "",
-          "CUS.I.CONTACT_US": "",
-          "CUS.I.TRIP_RECEIPT_EMAIL": "",
-          "CUS.I.INVITE_ACCOUNT_USER": "",
           "CMN.S.DRIVER_REGISTRATION_OTP": "",
-          "CMN.S.DELETE_DRIVER_OTP": "",
           "CMN.S.FORGOT_USERNAME_OTP": "",
-          "CMN.S.GET_USERNAME": "",
-          "DRV.S.FORGOT_PASSWORD_OTP": "",
+          "CUS.S.DELETE_PROFILE_OTP": "",
+          "CUS.S.FORGOT_PASSWORD_OTP": "",
+          "CUS.S.LOGIN_WITHOUT_PASSWORD": "",
+          "CUS.S.REGISTER_OTP": "",
           "DRV.S.CHANGE_DEPOSIT_INFO_OTP": "",
-          "DRV.I.OTP_TO_PHONE_NUMBER": "",
-          "DRV.I.SUBMIT_REQUEST_FOR_REGISTRATION": "",
+          "DRV.S.FORGOT_PASSWORD_OTP": "",
+          "CMN.S.GET_USERNAME": "",
+          "CUS.I.ACCOUNT_USER": "",
+          "CUS.I.CONTACT_US": "",
+          "CUS.I.INVITE_ACCOUNT_USER": "",
+          "TRP.I.LOST_AND_FOUND": "",
+          "DRV.I.SUBMIT_REQUEST_FOR_ADDITIONAL_CHARGES": "",
+          "DRV.I.SUBMIT_REQUEST_FOR_JOIN_FLEET": "",
           "DRV.I.SUBMIT_REQUEST_FOR_LOST_OR_FOUND_ITEM": "",
-          "TRP.I.LOST_AND_FOUND": ""
+          "DRV.I.SUBMIT_REQUEST_FOR_REGISTRATION": "",
+          "DRV.I.SUBMIT_REQUEST_FOR_REVIEW_UPLOADED_DOCUMENTS": "",
+          "DRV.I.SUBMIT_REQUEST_FOR_UPDATE_DEPOSIT_INFORMATION": "",
+          "DRV.I.SUBMIT_REQUEST_FOR_UPDATE_LICENSE_INFORMATION": "",
+          "DRV.I.SUBMIT_REQUEST_FOR_VEHICLE_CHANGE": "",
+          "DRV.I.SUBMIT_REQUEST_FOR_WITHDRAWL": "",
+          "CUS.I.TRIP_RECEIPT_EMAIL": "",
+          "CMN.S.DELETE_DRIVER_OTP": "",
+          "DRV.I.OTP_TO_PHONE_NUMBER": ""
         }
       }
     },

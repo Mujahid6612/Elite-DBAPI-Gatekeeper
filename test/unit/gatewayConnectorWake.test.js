@@ -56,6 +56,54 @@ test('a signal is due only for a listed action code (any case) that succeeded', 
   assert.equal(signalFor(new Tenant({ projectName: 'x' }), 'CMN.I.OUTBOUND_MESSAGE', OK), null);
 });
 
+test('the shipped config signals every BlinkRide action the DB team listed (SCRUM-684)', () => {
+  const br = tenantRegistry.allBlocks().find((b) => b.gatewayConnector && b.gatewayConnector.source === 'br');
+  const listed = `
+    GWC.I.OUTBOUND_MESSAGE
+    CMN.S.DRIVER_REGISTRATION_OTP
+    CMN.S.FORGOT_USERNAME_OTP
+    CUS.S.DELETE_PROFILE_OTP
+    CUS.S.FORGOT_PASSWORD_OTP
+    CUS.S.LOGIN_WITHOUT_PASSWORD
+    CUS.S.REGISTER_OTP
+    DRV.S.CHANGE_DEPOSIT_INFO_OTP
+    DRV.S.FORGOT_PASSWORD_OTP
+    CMN.S.GET_USERNAME
+    CUS.I.ACCOUNT_USER
+    CUS.I.CONTACT_US
+    CUS.I.INVITE_ACCOUNT_USER
+    TRP.I.LOST_AND_FOUND
+    DRV.I.SUBMIT_REQUEST_FOR_ADDITIONAL_CHARGES
+    DRV.I.SUBMIT_REQUEST_FOR_JOIN_FLEET
+    DRV.I.SUBMIT_REQUEST_FOR_LOST_OR_FOUND_ITEM
+    DRV.I.SUBMIT_REQUEST_FOR_REGISTRATION
+    DRV.I.SUBMIT_REQUEST_FOR_REVIEW_UPLOADED_DOCUMENTS
+    DRV.I.SUBMIT_REQUEST_FOR_UPDATE_DEPOSIT_INFORMATION
+    DRV.I.SUBMIT_REQUEST_FOR_UPDATE_LICENSE_INFORMATION
+    DRV.I.SUBMIT_REQUEST_FOR_VEHICLE_CHANGE
+    DRV.I.SUBMIT_REQUEST_FOR_WITHDRAWL
+  `
+    .trim()
+    .split(/\s+/);
+  assert.equal(listed.length, 23);
+  const mysqlOk = JSON.stringify({ jHeader: { responseCode: 0 } });
+  for (const code of listed) assert.deepEqual(signalFor(br, code, mysqlOk), { source: 'br' }, code);
+  // These only read or update rows, so they must not start another read.
+  for (const code of ['GWC.S.PENDING_OUTBOUND_MESSAGES', 'GWC.U.OUTBOUND_MESSAGE_STATUS']) {
+    assert.equal(signalFor(br, code, mysqlOk), null, code);
+  }
+});
+
+test('the shipped config signals the same actions for Elite and XYZ (SCRUM-684)', () => {
+  const actionsOf = (source) => {
+    const found = tenantRegistry.allBlocks().find((b) => b.gatewayConnector && b.gatewayConnector.source === source);
+    return [...found.gatewayConnector.actions.keys()].sort();
+  };
+  const expected = ['A.CALL.TABLE', 'A.EMAIL.OTP', 'A.MESSAGE.QUEUE', 'A.PHONE.OTP', 'GWC.I.OUTBOUND_MESSAGE'];
+  assert.deepEqual(actionsOf('elite'), expected);
+  assert.deepEqual(actionsOf('xyz'), expected);
+});
+
 test('it sends the JSON signal to the queue when everything lines up', async () => {
   const sent = [];
   const ok = await notifyAfterAction(block, 'CMN.I.OUTBOUND_MESSAGE', OK, {
