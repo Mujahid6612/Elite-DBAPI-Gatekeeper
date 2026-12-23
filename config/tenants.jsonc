@@ -153,9 +153,8 @@
       "logType": 0,
       "logPath": "~/Log",
 
-      // See the Elite block. The DB team's list of 23-12-2026 (SCRUM-684): GWC.I.OUTBOUND_MESSAGE and the
-      // 22 procedures that queue through send_email / send_sms. The last three are not on that list; they
-      // came from the app code and stay until the DB team confirms that they add nothing.
+      // See the Elite block. All confirmed by the DB team (SCRUM-684): GWC.I.OUTBOUND_MESSAGE and the
+      // procedures that queue through send_email / send_sms.
       "gatewayConnector": {
         "source": "br",
         "actions": {

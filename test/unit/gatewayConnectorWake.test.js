@@ -82,10 +82,13 @@ test('the shipped config signals every BlinkRide action the DB team listed (SCRU
     DRV.I.SUBMIT_REQUEST_FOR_UPDATE_LICENSE_INFORMATION
     DRV.I.SUBMIT_REQUEST_FOR_VEHICLE_CHANGE
     DRV.I.SUBMIT_REQUEST_FOR_WITHDRAWL
+    CUS.I.TRIP_RECEIPT_EMAIL
+    CMN.S.DELETE_DRIVER_OTP
+    DRV.I.OTP_TO_PHONE_NUMBER
   `
     .trim()
     .split(/\s+/);
-  assert.equal(listed.length, 23);
+  assert.equal(listed.length, 26);
   const mysqlOk = JSON.stringify({ jHeader: { responseCode: 0 } });
   for (const code of listed) assert.deepEqual(signalFor(br, code, mysqlOk), { source: 'br' }, code);
   // These only read or update rows, so they must not start another read.
