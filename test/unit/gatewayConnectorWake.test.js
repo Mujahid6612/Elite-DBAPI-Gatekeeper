@@ -107,6 +107,34 @@ test('the shipped config signals the same actions for Elite and XYZ (SCRUM-684)'
   assert.deepEqual(actionsOf('xyz'), expected);
 });
 
+test('the shipped config signals every GFT action that adds to outbound_msgs', () => {
+  const gft = tenantRegistry.allBlocks().find((b) => b.gatewayConnector && b.gatewayConnector.source === 'gft');
+  assert.equal(gft.target, 'GFTADMIN');
+  const expected = `
+    GWC.I.OUTBOUND_MESSAGE
+    AUT.I.OTP
+    AUT.S.FORGOT_PASSWORD_OTP
+    AUT.S.FORGOT_LOGIN_ID
+    AUT.S.VERIFY_OTP
+    AUT.S.VERIFY_EXISTING_NUMBER
+    CUS.U.CUSTOMER
+    CUS.D.CUSTOMER
+    DOC.U.MANAGEMENT
+    ORD.I.PRODUCT_APPOINTMENT
+    ORD.I.PHYSICAL_SELL_REQUEST
+    CMN.I.SEND_FEEDBACK
+    CMN.I.APP_INFO
+    ADM.S.LOGIN
+    ADM.I.LOGIN_OTP
+    ADM.S.FORGOT_PASSWORD
+  `
+    .trim()
+    .split(/\s+/);
+  assert.deepEqual([...gft.gatewayConnector.actions.keys()].sort(), expected.sort());
+  const mysqlOk = JSON.stringify({ jHeader: { responseCode: 0 } });
+  for (const code of expected) assert.deepEqual(signalFor(gft, code, mysqlOk), { source: 'gft' }, code);
+});
+
 test('it sends the JSON signal to the queue when everything lines up', async () => {
   const sent = [];
   const ok = await notifyAfterAction(block, 'CMN.I.OUTBOUND_MESSAGE', OK, {

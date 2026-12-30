@@ -75,7 +75,8 @@
       // database at once (README.md → "GatewayConnector wake signals"). "" = every channel: an action may
       // add an email, an SMS or both. Listing an action that adds nothing only costs one extra read; one
       // that is missing is picked up by the regular check. Needs GC_WAKE_QUEUE_URL; without it, nothing is
-      // sent. The Elite, XYZ and BlinkRide lists are confirmed by the DB team (SCRUM-684); GFT's is still to come.
+      // sent. The Elite, XYZ and BlinkRide lists are confirmed by the DB team (SCRUM-684); GFT's
+      // was read from the stored procedures in gft_testing.
       "gatewayConnector": {
         "source": "elite",
         "actions": {
@@ -248,12 +249,29 @@
       "logType": 0,
       "logPath": "~/Log",
 
-      // See the Elite block. GatewayConnector's "gft" source reads this database, not GFTAPI. The
-      // verification code action is still to be named (SCRUM-684).
+      // See the Elite block. GatewayConnector's "gft" source reads this database, not GFTAPI.
+      // These are the actions whose procedures insert into outbound_msgs, directly or through genOtp,
+      // adm_genOtp, handleOtpSuccess or send_email (read from gft_testing on 30-12-2026). Some do so
+      // only in certain cases, e.g. ADM.S.LOGIN only when two-step login is on.
       "gatewayConnector": {
         "source": "gft",
         "actions": {
-          "GWC.I.OUTBOUND_MESSAGE": ""
+          "GWC.I.OUTBOUND_MESSAGE": "",
+          "AUT.I.OTP": "",
+          "AUT.S.FORGOT_PASSWORD_OTP": "",
+          "AUT.S.FORGOT_LOGIN_ID": "",
+          "AUT.S.VERIFY_OTP": "",
+          "AUT.S.VERIFY_EXISTING_NUMBER": "",
+          "CUS.U.CUSTOMER": "",
+          "CUS.D.CUSTOMER": "",
+          "DOC.U.MANAGEMENT": "",
+          "ORD.I.PRODUCT_APPOINTMENT": "",
+          "ORD.I.PHYSICAL_SELL_REQUEST": "",
+          "CMN.I.SEND_FEEDBACK": "",
+          "CMN.I.APP_INFO": "",
+          "ADM.S.LOGIN": "",
+          "ADM.I.LOGIN_OTP": "",
+          "ADM.S.FORGOT_PASSWORD": ""
         }
       }
     }
